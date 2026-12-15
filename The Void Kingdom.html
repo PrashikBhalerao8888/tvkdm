@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09070d">
+  <meta name="description" content="A candlelit home for the friends of the Void Kingdom.">
+  <title>The Void Kingdom — A Royal Court</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #09070d;
+      --plum: #17111e;
+      --panel: #15111a;
+      --panel-light: #211a2a;
+      --violet: #a77be6;
+      --violet-bright: #c6a5ff;
+      --silver: #e8e2ed;
+      --muted: #a9a0b2;
+      --line: #453752;
+      --serif: "Cinzel", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      margin: 0;
+      padding-top: var(--safe-top);
+      background: var(--ink);
+      color: var(--silver);
+      font: 16px/1.65 var(--sans);
+    }
+    body:not(.entered) { overflow: hidden; }
+    button, input, select { font: inherit; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--violet-bright); text-decoration: none; }
+    a:hover { color: #fff; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--violet-bright);
+      outline-offset: 3px;
+    }
+    img { display: block; max-width: 100%; }
+    [hidden] { display: none !important; }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--violet-bright);
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    .section { width: min(1120px, 100%); margin: 0 auto; padding: 88px 28px 0; }
+    .section-heading { margin: 0 auto 34px; text-align: center; }
+    .section-heading h2 {
+      margin: 8px 0 10px;
+      color: var(--silver);
+      font: 500 clamp(1.7rem, 4vw, 2.45rem)/1.2 var(--serif);
+      letter-spacing: .03em;
+    }
+    .section-heading p:last-child { margin: 0; color: var(--muted); }
+    .ornament { display: flex; align-items: center; gap: 12px; color: var(--violet); }
+    .ornament::before, .ornament::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--line)); }
+    .ornament::after { transform: rotate(180deg); }
+
+    .entrance {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 50% 35%, #321b4b88, transparent 53%),
+        linear-gradient(180deg, #09070dee, #09070d 78%);
+      transition: opacity .8s ease, visibility .8s ease;
+    }
+    .entrance.opening { opacity: 0; visibility: hidden; pointer-events: none; }
+    .gate {
+      position: relative;
+      width: min(590px, 90vw);
+      height: min(72vh, 690px);
+      min-height: 390px;
+      overflow: hidden;
+      border: 1px solid #8e6eac;
+      border-bottom: 0;
+      border-radius: 48% 48% 0 0 / 19% 19% 0 0;
+      background: radial-gradient(ellipse at 50% 70%, #a67ecb30 0%, transparent 42%), #110c18;
+      box-shadow: 0 0 90px #6d3e9870, inset 0 0 45px #9f6ec12b;
+      isolation: isolate;
+    }
+    .gate-art {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #0d091025, #09070d99 80%), url("assets/throne-room.jpg") center 35% / cover;
+      opacity: .8;
+      filter: saturate(.72);
+    }
+    .gate-leaf {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      border: 1px solid #76558d;
+      background:
+        radial-gradient(ellipse at 50% 40%, #503364 0, transparent 52%),
+        repeating-linear-gradient(90deg, transparent 0 18%, #a881c21b 19%, transparent 20% 39%),
+        linear-gradient(90deg, #16101c, #25192d 52%, #100c14);
+      box-shadow: inset 0 0 30px #000b;
+      transition: transform 1.25s cubic-bezier(.7, 0, .2, 1);
+    }
+    .gate-leaf::before {
+      position: absolute;
+      inset: 9% 12%;
+      border: 1px solid #a68bb652;
+      border-radius: 48% 48% 2px 2px / 18% 18% 2px 2px;
+      content: "";
+    }
+    .gate-leaf.left { left: 0; transform-origin: left center; }
+    .gate-leaf.right { right: 0; transform-origin: right center; }
+    .gate-symbol {
+      position: absolute;
+      z-index: 3;
+      top: 46%;
+      left: 50%;
+      color: #d3b6ef;
+      font: 2rem var(--serif);
+      text-shadow: 0 0 25px #bd8cff;
+      transform: translate(-50%, -50%);
+      transition: opacity .2s ease;
+    }
+    .gate-title {
+      position: absolute;
+      z-index: 4;
+      right: 12px;
+      bottom: 12%;
+      left: 12px;
+      text-align: center;
+    }
+    .gate-title h1 { margin: 8px 0; color: #f0e9fa; font: 500 clamp(1.35rem, 5vw, 2.1rem)/1.25 var(--serif); }
+    .gate-title p { margin: 0; color: #ded3e8; font-size: .9rem; }
+    .enter-button, .button {
+      min-height: 46px;
+      padding: 11px 20px;
+      border: 1px solid #a67bd1;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #58377c, #322044);
+      color: #fff;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease, border-color .2s ease;
+    }
+    .enter-button { margin-top: 18px; letter-spacing: .12em; text-transform: uppercase; }
+    .enter-button:hover, .button:hover { transform: translateY(-2px); background: linear-gradient(135deg, #704a99, #45305a); }
+    .opening-gate .gate-leaf.left { transform: perspective(900px) rotateY(-100deg); }
+    .opening-gate .gate-leaf.right { transform: perspective(900px) rotateY(100deg); }
+    .opening-gate .gate-symbol { opacity: 0; }
+    .embers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .ember {
+      position: absolute;
+      bottom: -16px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #d8a8ff;
+      box-shadow: 0 0 12px 3px #a35bff99;
+      animation: rise var(--duration, 8s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      left: var(--left);
+      opacity: 0;
+    }
+    @keyframes rise {
+      10% { opacity: .75; }
+      90% { opacity: .45; }
+      100% { transform: translate3d(var(--drift), -105vh, 0) scale(.25); opacity: 0; }
+    }
+
+    .site-header { position: relative; }
+    .brand-band {
+      display: flex;
+      min-height: 72px;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, #17111e, #0c0910);
+      text-align: center;
+    }
+    .brand-band h1 {
+      margin: 0;
+      color: #eee5f5;
+      font: 500 clamp(1.15rem, 7vw, 2.6rem)/1.2 var(--serif);
+      letter-spacing: .04em;
+      white-space: nowrap;
+      text-shadow: 0 0 22px #a77be66b;
+    }
+    .brand-band span { margin-right: 11px; color: var(--violet-bright); }
+    .topbar {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid #44334e;
+      background: #0c0910eF;
+      backdrop-filter: blur(14px);
+    }
+    .nav {
+      display: flex;
+      width: min(1240px, 100%);
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 3vw, 32px);
+      padding: 12px 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a { flex: 0 0 auto; color: #d8cde0; font-size: .76rem; letter-spacing: .06em; }
+    .nav a:hover { color: var(--violet-bright); }
+    .nav-admin {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: 1px solid #73547c;
+      border-radius: 3px;
+      background: #17111e;
+      color: #e6d5f1;
+      cursor: pointer;
+      font-size: .72rem;
+    }
+    .nav-admin:hover { border-color: var(--violet-bright); }
+    .hero {
+      position: relative;
+      height: min(74vw, 760px);
+      min-height: 440px;
+      overflow: hidden;
+      background: #09070d;
+    }
+    .hero-artwork {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+    .hero::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 64%, #09070d 100%);
+      content: "";
+      pointer-events: none;
+    }
+    .hero-copy {
+      padding: 25px 20px 0;
+      text-align: center;
+    }
+    .hero-copy > p:not(.eyebrow) { margin: 0; color: #e6ddeb; font-size: clamp(.95rem, 2vw, 1.12rem); }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 25px; }
+    .hero-actions .button.secondary { background: #100d18cc; border-color: #9c83a6; }
+    .hero-flourish { margin-top: 16px; color: var(--violet-bright); font-size: 1.05rem; letter-spacing: .7em; }
+
+    .court-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .court-card { min-width: 0; perspective: 1000px; }
+    .card-flipper {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 430px;
+      padding: 0;
+      border: 1px solid #43344d;
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transform-style: preserve-3d;
+      transition: transform .72s cubic-bezier(.2, .7, .2, 1), border-color .2s ease;
+    }
+    .card-flipper:hover { border-color: #9d7bb5; }
+    .card-flipper[aria-pressed="true"] { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 4px;
+      backface-visibility: hidden;
+    }
+    .card-front { background: #17121c; }
+    .card-front img { width: 100%; height: 300px; object-fit: cover; object-position: center 27%; filter: saturate(.78); }
+    .card-front::after { position: absolute; top: 220px; right: 0; left: 0; height: 100px; background: linear-gradient(transparent, #17121c); content: ""; }
+    .card-caption { position: relative; z-index: 1; margin-top: auto; padding: 4px 19px 19px; }
+    .card-caption .eyebrow { font-size: .6rem; }
+    .card-caption h3 { margin: 4px 0 0; color: var(--silver); font: 500 1.35rem var(--serif); }
+    .card-caption p { margin: 0; color: var(--muted); font-size: .83rem; }
+    .card-back {
+      padding: 22px 19px;
+      background: linear-gradient(155deg, #22182d, #110d16 74%);
+      transform: rotateY(180deg);
+    }
+    .card-back h3 { margin: 4px 0 14px; color: var(--violet-bright); font: 500 1.25rem var(--serif); }
+    .card-fact { margin: 0 0 9px; color: #d8d0df; font-size: .82rem; line-height: 1.5; }
+    .card-fact strong { display: block; color: #a99bb5; font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; }
+    .card-quote { margin-top: auto; padding-top: 14px; border-top: 1px solid #4b3b56; color: #e6d5f3; font: italic 1rem/1.45 Georgia, serif; }
+    .card-emotes { margin-top: 10px; font-size: 1.15rem; letter-spacing: .12em; }
+    .flip-hint { display: block; margin-top: 12px; color: #8d8297; font-size: .68rem; }
+    .open-seats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .open-seat {
+      display: grid;
+      min-height: 186px;
+      place-content: center;
+      border: 1px dashed #51405f;
+      border-radius: 5px;
+      background: linear-gradient(150deg, #17111e, #0f0c14);
+      color: #b19bbd;
+      text-align: center;
+    }
+    .open-seat span { font: 2rem var(--serif); }
+    .open-seat small { color: var(--muted); }
+    .court-note { margin: 20px 0 0; color: var(--muted); text-align: center; font-size: .8rem; }
+
+    .hall-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(210px, .65fr); gap: 18px; align-items: stretch; }
+    .panel { border: 1px solid #41334a; border-radius: 4px; background: linear-gradient(145deg, #17121b, #100d14); }
+    .chat-panel { display: flex; min-height: 500px; flex-direction: column; padding: 20px; }
+    .panel-label { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #32283a; }
+    .panel-label h3 { margin: 0; color: #eae2ef; font: 500 1.03rem var(--serif); }
+    .local-badge { color: #c9aacd; font-size: .66rem; }
+    .chat-log { display: flex; min-height: 220px; max-height: 360px; flex: 1; flex-direction: column; gap: 13px; overflow-y: auto; padding: 18px 4px; }
+    .chat-empty { margin: auto; color: var(--muted); text-align: center; }
+    .message { overflow-wrap: anywhere; }
+    .message-meta { display: flex; gap: 9px; align-items: baseline; }
+    .message-name { color: var(--violet-bright); font-weight: 700; }
+    .message-time { color: #817887; font-size: .66rem; }
+    .message-text { margin: 1px 0 0; color: #e0d9e5; }
+    .message-tools { display: flex; gap: 5px; margin-top: 4px; }
+    .reaction-button, .emoji-button, .small-button {
+      border: 1px solid #493957;
+      border-radius: 3px;
+      background: #18121f;
+      cursor: pointer;
+    }
+    .reaction-button { padding: 2px 7px; color: #d9cde0; font-size: .72rem; }
+    .chat-form { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid #32283a; }
+    .chat-form select, .chat-form input, .broadcast-form input, .event-form input {
+      min-width: 0;
+      min-height: 44px;
+      border: 1px solid #4b3b55;
+      border-radius: 3px;
+      background: #0e0b12;
+      color: var(--silver);
+    }
+    .chat-form select { flex: 0 0 120px; padding: 0 9px; }
+    .chat-form input { flex: 1 1 150px; padding: 0 12px; }
+    .chat-form .button { min-height: 44px; padding: 9px 17px; }
+    .emote-tray { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+    .emoji-button { min-width: 38px; min-height: 36px; font-size: 1.1rem; }
+    .emoji-button:hover, .reaction-button:hover, .small-button:hover { border-color: var(--violet); background: #261b32; }
+    .hall-aside { display: flex; flex-direction: column; justify-content: space-between; padding: 21px; }
+    .hall-aside h3 { margin: 8px 0; color: var(--silver); font: 500 1.15rem var(--serif); }
+    .hall-aside p { color: var(--muted); font-size: .84rem; }
+    .hall-aside .aside-emote { margin: 20px 0; font-size: 2.3rem; letter-spacing: .16em; }
+    .status { min-height: 1.4em; margin: 8px 0 0; color: #e7b5b5; font-size: .78rem; }
+
+    .broadcast-top { display: flex; justify-content: center; margin: -9px 0 20px; }
+    .signet-button { display: inline-flex; gap: 9px; align-items: center; min-height: 42px; padding: 8px 15px; border: 1px solid #73547c; border-radius: 99px; background: #17111e; color: #e6d5f1; cursor: pointer; font-size: .77rem; }
+    .scroll-list { display: grid; gap: 14px; }
+    .scroll-empty, .scroll {
+      position: relative;
+      padding: 23px 27px 23px 24px;
+      border: 1px solid #514054;
+      border-left: 3px solid #9572a3;
+      background: linear-gradient(110deg, #211824, #151019 78%);
+    }
+    .scroll::after { position: absolute; top: 50%; right: 20px; content: "✦"; color: #c39b6d; font-size: 1.2rem; text-shadow: 0 0 9px #b2773e; }
+    .scroll h3 { margin: 0 30px 6px 0; color: #e5d7ed; font: 500 1rem var(--serif); }
+    .scroll p { margin: 0; color: #d0c6d6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .scroll time { display: block; margin-top: 9px; color: #94869d; font-size: .68rem; }
+    .scroll-empty { color: var(--muted); text-align: center; }
+    .broadcast-form { display: flex; gap: 8px; margin-top: 15px; }
+    .broadcast-form input { flex: 1; padding: 10px 12px; }
+    .broadcast-note { margin: 14px 0 0; color: #867b8e; text-align: center; font-size: .72rem; }
+
+    .map {
+      position: relative;
+      min-height: 380px;
+      overflow: hidden;
+      border: 1px solid #43354c;
+      border-radius: 6px;
+      background:
+        radial-gradient(ellipse at 50% 43%, #45285c99, transparent 30%),
+        radial-gradient(ellipse at 20% 80%, #23323586, transparent 35%),
+        radial-gradient(ellipse at 80% 75%, #37274399, transparent 32%),
+        linear-gradient(155deg, #11101a, #17111e 52%, #0c1114);
+    }
+    .map::before, .map::after { position: absolute; inset: 22px; border: 1px solid #8c71a52c; border-radius: 48% 52% 43% 57%; content: ""; transform: rotate(-12deg); pointer-events: none; }
+    .map::after { inset: 52px 25%; border-radius: 48%; transform: rotate(30deg); }
+    .map-title { position: absolute; top: 17px; left: 20px; color: #c6aecf; font: 500 .77rem var(--serif); letter-spacing: .12em; }
+    .map-path { position: absolute; top: 50%; left: 20%; width: 60%; height: 1px; background: linear-gradient(90deg, transparent, #bba2c866, transparent); transform: rotate(-21deg); }
+    .map-node {
+      position: absolute;
+      z-index: 1;
+      display: grid;
+      min-width: 116px;
+      justify-items: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: #100d17b8;
+      color: #e6d9eb;
+      cursor: pointer;
+      font: 500 .7rem var(--serif);
+    }
+    .map-node:hover, .map-node[aria-pressed="true"] { border-color: #8c6ba2; background: #241a2e; }
+    .map-node span { color: var(--violet-bright); font-size: 1.5rem; }
+    .map-node.throne { top: 31%; left: 50%; transform: translate(-50%, -50%); }
+    .map-node.garden { top: 67%; left: 22%; }
+    .map-node.library { top: 68%; right: 19%; }
+    .map-node.stars { top: 19%; right: 18%; }
+    .map-info { min-height: 50px; margin: 13px 0 0; color: var(--muted); text-align: center; font-size: .82rem; }
+
+    .memory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+    .memory {
+      position: relative;
+      overflow: hidden;
+      padding: 8px;
+      border: 1px solid #766080;
+      background: linear-gradient(140deg, #51405b, #1d1722 23%, #382a3e 50%, #120f16 80%);
+      box-shadow: 0 8px 25px #0005, inset 0 0 0 2px #0a080d;
+    }
+    .memory-button { display: block; width: 100%; padding: 0; border: 0; background: #09070d; cursor: zoom-in; }
+    .memory-video .memory-button { position: relative; }
+    .memory-video .memory-button::after { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle, #09070d99 0 27px, transparent 28px); color: #fff; content: "▶"; font-size: 1.4rem; pointer-events: none; }
+    .memory img, .memory video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: saturate(.78); }
+    .memory figcaption { padding: 10px 5px 3px; color: #c9becf; text-align: center; font: 500 .72rem var(--serif); }
+    .memory-video video { pointer-events: none; }
+    .memory-dialog { width: min(940px, calc(100vw - 28px)); max-width: none; max-height: 90vh; padding: 13px; border: 1px solid #84669a; background: #110d16; color: var(--silver); }
+    .memory-dialog::backdrop { background: #050408e8; }
+    .memory-dialog img, .memory-dialog video { width: 100%; max-height: 72vh; object-fit: contain; background: #08070a; }
+    .dialog-close { display: flex; width: 100%; justify-content: flex-end; margin-bottom: 9px; }
+
+    .events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .event { padding: 17px; border: 1px solid #41334a; background: linear-gradient(145deg, #19131f, #100d14); }
+    .event-top { display: flex; justify-content: space-between; gap: 8px; }
+    .event h3 { margin: 0; color: #e5dceb; font: 500 .9rem var(--serif); }
+    .event .event-icon { color: var(--violet-bright); }
+    .countdown { min-height: 24px; margin: 11px 0; color: #c4a4dc; font-size: .8rem; }
+    .event input { width: 100%; min-height: 39px; padding: 7px; border: 1px solid #46384f; background: #0e0b12; color: #d8cde0; font-size: .75rem; }
+    .event-add { display: flex; gap: 8px; margin: 14px 0 0; }
+    .event-add input { min-width: 0; min-height: 43px; padding: 8px 10px; border: 1px solid #4b3b55; border-radius: 3px; background: #0e0b12; color: var(--silver); }
+    .event-add input[type="text"] { flex: 1; }
+    .event-add input[type="date"] { flex: 0 1 170px; }
+    .event-note { margin: 10px 0 0; color: #867b8e; font-size: .72rem; }
+
+    .oracle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .7fr); gap: 22px; align-items: center; padding: 26px; border: 1px solid #493956; background: radial-gradient(ellipse at 80% 50%, #45265b55, transparent 46%), #141019; }
+    .oracle h3 { margin: 5px 0 8px; color: #eee5f2; font: 500 1.18rem var(--serif); }
+    .oracle p { margin: 0; color: var(--muted); font-size: .84rem; }
+    .runes { display: flex; justify-content: center; gap: 10px; }
+    .rune-button { display: grid; width: 64px; height: 72px; place-items: center; border: 1px solid #655073; border-radius: 48% 48% 4px 4px; background: #1c1524; color: #d4b8ec; cursor: pointer; font: 1.5rem var(--serif); transition: transform .2s ease, background .2s ease; }
+    .rune-button:hover { transform: translateY(-4px); background: #332240; }
+    .rune-button:disabled { cursor: default; opacity: .65; }
+    .game-result { min-height: 26px; margin: 12px 0 0 !important; color: var(--violet-bright) !important; text-align: center; }
+    .small-button { padding: 6px 11px; color: #d7c6e2; font-size: .72rem; }
+
+    .footer { margin-top: 92px; padding: 33px 20px calc(24px + var(--safe-bottom)); border-top: 1px solid #302639; background: #0d0a11; text-align: center; }
+    .footer p { margin: 5px 0; color: #9b90a3; font-size: .75rem; }
+    .footer strong { color: #c5a5df; font: 500 .8rem var(--serif); letter-spacing: .08em; }
+    .pin-dialog { width: min(420px, calc(100vw - 28px)); padding: 24px; border: 1px solid #705781; background: #17111e; color: var(--silver); }
+    .pin-dialog::backdrop { background: #050408d9; }
+    .pin-dialog h2 { margin: 0 0 8px; color: #eadcf4; font: 500 1.1rem var(--serif); }
+    .pin-dialog p { color: var(--muted); font-size: .82rem; }
+    .pin-dialog input { width: 100%; min-height: 45px; padding: 10px; border: 1px solid #604b6f; background: #0e0b12; color: white; }
+    .pin-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .button.quiet { background: transparent; border-color: #54465c; }
+    .admin-dialog {
+      width: min(620px, calc(100vw - 28px));
+      max-height: 90svh;
+      overflow-y: auto;
+      padding: 22px;
+      border: 1px solid #705781;
+      background: #17111e;
+      color: var(--silver);
+    }
+    .admin-dialog::backdrop { background: #050408e8; }
+    .admin-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .admin-heading h2 { margin: 0; color: #eadcf4; font: 500 1.15rem var(--serif); }
+    .admin-heading p, .admin-help { color: var(--muted); font-size: .78rem; }
+    .admin-tools { display: grid; gap: 16px; margin-top: 18px; }
+    .admin-tool { padding: 16px; border: 1px solid #46364f; background: #100d15; }
+    .admin-tool h3 { margin: 0 0 7px; color: #e8dced; font: 500 .9rem var(--serif); }
+    .admin-tool p { margin: 5px 0 12px; color: var(--muted); font-size: .76rem; }
+    .admin-tool label { display: block; margin: 10px 0 5px; color: #c9b9d1; font-size: .76rem; }
+    .admin-tool input[type="text"], .admin-tool select, .admin-tool input[type="file"] {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid #4b3b55;
+      border-radius: 3px;
+      background: #0e0b12;
+      color: var(--silver);
+    }
+    .admin-tool input[type="file"] { font-size: .73rem; }
+    .admin-tool .button { margin-top: 12px; }
+    .portrait-preview { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+    .portrait-preview img { width: 58px; height: 72px; border: 1px solid #73547c; object-fit: cover; }
+    .portrait-preview span { color: var(--muted); font-size: .74rem; }
+    .admin-memory-list { display: grid; gap: 8px; }
+    .admin-memory-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border: 1px solid #382d40; }
+    .admin-memory-row span { overflow-wrap: anywhere; color: #d3c7db; font-size: .76rem; }
+    .admin-member-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border: 1px solid #382d40; }
+    .admin-member-row span { overflow-wrap: anywhere; color: #d3c7db; font-size: .76rem; }
+
+    @media (max-width: 760px) {
+      .section { padding: 68px 19px 0; }
+      .hero { height: min(88vw, 390px); min-height: 0; }
+      .hero-artwork { object-fit: contain; object-position: center; }
+      .nav { flex-wrap: wrap; justify-content: center; overflow-x: visible; }
+      .court-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .card-flipper { min-height: 390px; }
+      .card-front img { height: 270px; }
+      .card-front::after { top: 190px; }
+      .card-back { padding: 16px 14px; }
+      .card-fact { margin-bottom: 7px; font-size: .76rem; }
+      .hall-grid { grid-template-columns: 1fr; }
+      .chat-panel { min-height: 440px; padding: 15px; }
+      .hall-aside { min-height: 175px; }
+      .hall-aside .aside-emote { margin: 3px 0; }
+      .map { min-height: 330px; }
+      .map-node { min-width: 100px; font-size: .62rem; }
+      .map-node.garden { left: 8%; }
+      .map-node.library { right: 7%; }
+      .memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .events { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 440px) {
+      .nav { justify-content: flex-start; gap: 18px; }
+      .nav a { font-size: .7rem; }
+      .brand-band { min-height: 62px; }
+      .hero { height: min(88vw, 350px); }
+      .court-grid { gap: 9px; }
+      .card-flipper { min-height: 355px; }
+      .card-front img { height: 230px; }
+      .card-front::after { top: 160px; }
+      .card-caption { padding: 4px 13px 14px; }
+      .card-caption h3 { font-size: 1.12rem; }
+      .card-caption p { font-size: .75rem; }
+      .card-back { padding: 13px 11px; }
+      .card-fact { font-size: .7rem; }
+      .card-fact strong { font-size: .58rem; }
+      .card-quote { font-size: .87rem; }
+      .card-emotes { font-size: 1rem; }
+      .chat-form select { flex-basis: 100px; }
+      .chat-form .button { flex: 1 0 100%; }
+      .map { min-height: 300px; }
+      .map-node { min-width: 84px; padding: 6px; font-size: .56rem; }
+      .map-node span { font-size: 1.2rem; }
+      .map-node.throne { top: 34%; }
+      .map-node.garden { top: 71%; left: 3%; }
+      .map-node.library { top: 71%; right: 3%; }
+      .map-node.stars { top: 18%; right: 3%; }
+      .memory-grid { gap: 8px; }
+      .memory { padding: 5px; }
+      .memory figcaption { font-size: .62rem; }
+      .events { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .event { padding: 12px 10px; }
+      .event h3 { font-size: .74rem; }
+      .event-add { flex-wrap: wrap; }
+      .event-add input[type="date"] { flex: 1 0 100%; }
+      .oracle { grid-template-columns: 1fr; padding: 19px 14px; }
+      .rune-button { width: 58px; height: 66px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="entrance" id="entrance" role="dialog" aria-modal="true" aria-labelledby="gate-heading">
+    <div class="embers" aria-hidden="true">
+      <i class="ember" style="--left:8%;--duration:9s;--delay:-2s;--drift:32px"></i>
+      <i class="ember" style="--left:17%;--duration:11s;--delay:-7s;--drift:-20px"></i>
+      <i class="ember" style="--left:29%;--duration:8s;--delay:-4s;--drift:14px"></i>
+      <i class="ember" style="--left:42%;--duration:10s;--delay:-1s;--drift:-28px"></i>
+      <i class="ember" style="--left:58%;--duration:12s;--delay:-8s;--drift:20px"></i>
+      <i class="ember" style="--left:69%;--duration:9s;--delay:-3s;--drift:-15px"></i>
+      <i class="ember" style="--left:81%;--duration:11s;--delay:-6s;--drift:30px"></i>
+      <i class="ember" style="--left:93%;--duration:8s;--delay:-5s;--drift:-18px"></i>
+    </div>
+    <div class="gate" id="gate">
+      <div class="gate-art" aria-hidden="true"></div>
+      <div class="gate-leaf left" aria-hidden="true"></div>
+      <div class="gate-leaf right" aria-hidden="true"></div>
+      <div class="gate-symbol" aria-hidden="true">♛</div>
+      <div class="gate-title">
+        <p class="eyebrow">Beyond these doors</p>
+        <h1 id="gate-heading">The Void Kingdom</h1>
+        <p>A place for our chosen family.</p>
+        <button class="enter-button" id="enter-button" type="button">Enter the kingdom</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="kingdom" aria-hidden="true">
+    <header class="site-header" id="home">
+      <div class="brand-band"><h1><span aria-hidden="true">♛</span>The Void Kingdom</h1></div>
+      <nav class="topbar" aria-label="Main navigation">
+        <div class="nav">
+          <a href="#court">The Court</a>
+          <a href="#hall">Great Hall</a>
+          <a href="#broadcast">Broadcast</a>
+          <a href="#map">Kingdom Map</a>
+          <a href="#memories">Memories</a>
+          <a href="#calendar">Calendar</a>
+          <a href="#oracle">The Oracle</a>
+          <button class="nav-admin" id="admin-button" type="button">Admin</button>
+        </div>
+      </nav>
+      <div class="hero">
+        <img class="hero-artwork" src="assets/throne-room.jpg" alt="The royal court gathered in a candlelit gothic hall" fetchpriority="high">
+        <div class="embers" aria-hidden="true">
+          <i class="ember" style="--left:11%;--duration:10s;--delay:-4s;--drift:25px"></i>
+          <i class="ember" style="--left:32%;--duration:12s;--delay:-8s;--drift:-20px"></i>
+          <i class="ember" style="--left:73%;--duration:9s;--delay:-2s;--drift:17px"></i>
+          <i class="ember" style="--left:89%;--duration:11s;--delay:-6s;--drift:-25px"></i>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">A kingdom built on friendship</p>
+        <p>Where the candles never fade, and no one rules alone.</p>
+        <div class="hero-actions">
+          <a class="button" href="#court">Meet the royal court</a>
+          <a class="button secondary" href="#hall">Gather in the Great Hall</a>
+        </div>
+        <div class="hero-flourish" aria-hidden="true">✦ &nbsp; ♛ &nbsp; ✦</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section" id="court">
+        <div class="section-heading">
+          <p class="eyebrow">Bound by moonlight</p>
+          <h2>The Royal Court</h2>
+          <p>Turn a portrait to discover the legend behind it.</p>
+        </div>
+        <div class="court-grid">
+          <article class="court-card">
+            <button class="card-flipper" type="button" aria-pressed="false" aria-label="Reveal Void's royal profile">
+              <span class="card-face card-front">
+                <img src="assets/void.jpg" data-person-image="void" alt="Portrait of Void, ruler of the kingdom" loading="lazy">
+                <span class="card-caption"><span class="eyebrow">The sovereign</span><h3>Void</h3><p>Ruler of the realm</p></span>
+              </span>
+              <span class="card-face card-back">
+                <span class="eyebrow">The sovereign</span><h3>Void</h3>
+                <span class="card-fact"><strong>Title</strong>Queen of the Void Kingdom</span>
+                <span class="card-fact"><strong>Power</strong>Turns the darkest night into a home.</span>
+                <span class="card-fact"><strong>Weapon</strong>The Crown of Quiet Stars</span>
+                <span class="card-quote">“Long live the ones who stay.”</span>
+                <span class="card-emotes" aria-label="Emotes">👑 💜 🌙</span>
+                <span class="flip-hint">Tap to return</span>
+              </span>
+            </button>
+          </article>
+          <article class="court-card">
+            <button class="card-flipper" type="button" aria-pressed="false" aria-label="Reveal Paradox's royal profile">
+              <span class="card-face card-front">
+                <img src="assets/paradox.jpg" data-person-image="paradox" alt="Portrait of Paradox" loading="lazy">
+                <span class="card-caption"><span class="eyebrow">The royal strategist</span><h3>Paradox</h3><p>Keeper of the clever paths</p></span>
+              </span>
+              <span class="card-face card-back">
+                <span class="eyebrow">The royal strategist</span><h3>Paradox</h3>
+                <span class="card-fact"><strong>Title</strong>Master of the Unwritten Map</span>
+                <span class="card-fact"><strong>Power</strong>Finds a way through every impossible choice.</span>
+                <span class="card-fact"><strong>Weapon</strong>The Two-Edged Truth</span>
+                <span class="card-quote">“Every ending hides a door.”</span>
+                <span class="card-emotes" aria-label="Emotes">🌀 ♟️ 🗝️</span>
+                <span class="flip-hint">Tap to return</span>
+              </span>
+            </button>
+          </article>
+          <article class="court-card">
+            <button class="card-flipper" type="button" aria-pressed="false" aria-label="Reveal Sylus's royal profile">
+              <span class="card-face card-front">
+                <img src="assets/sylus.jpg" data-person-image="sylus" alt="Portrait of Sylus" loading="lazy">
+                <span class="card-caption"><span class="eyebrow">The silver blade</span><h3>Sylus</h3><p>White-haired guardian</p></span>
+              </span>
+              <span class="card-face card-back">
+                <span class="eyebrow">The silver blade</span><h3>Sylus</h3>
+                <span class="card-fact"><strong>Title</strong>Warden of the Pale Moon</span>
+                <span class="card-fact"><strong>Power</strong>Stillness sharp enough to split a storm.</span>
+                <span class="card-fact"><strong>Weapon</strong>Frostlight, the silver sword</span>
+                <span class="card-quote">“Let the night make its move.”</span>
+                <span class="card-emotes" aria-label="Emotes">❄️ ⚔️ 🌙</span>
+                <span class="flip-hint">Tap to return</span>
+              </span>
+            </button>
+          </article>
+          <article class="court-card">
+            <button class="card-flipper" type="button" aria-pressed="false" aria-label="Reveal Cyrus's royal profile">
+              <span class="card-face card-front">
+                <img src="assets/cyrus.jpg" data-person-image="cyrus" alt="Portrait of Cyrus" loading="lazy">
+                <span class="card-caption"><span class="eyebrow">The shadow knight</span><h3>Cyrus</h3><p>Shield of the inner circle</p></span>
+              </span>
+              <span class="card-face card-back">
+                <span class="eyebrow">The shadow knight</span><h3>Cyrus</h3>
+                <span class="card-fact"><strong>Title</strong>Shield of the Midnight Keep</span>
+                <span class="card-fact"><strong>Power</strong>Stands firm when the whole world shakes.</span>
+                <span class="card-fact"><strong>Weapon</strong>The Dusk-forged Aegis</span>
+                <span class="card-quote">“Behind me. Always.”</span>
+                <span class="card-emotes" aria-label="Emotes">🛡️ 🖤 🌑</span>
+                <span class="flip-hint">Tap to return</span>
+              </span>
+            </button>
+          </article>
+          <article class="court-card">
+            <button class="card-flipper" type="button" aria-pressed="false" aria-label="Reveal Brownie's royal profile">
+              <span class="card-face card-front">
+                <img src="assets/brownie.jpg" data-person-image="brownie" alt="Portrait of Brownie" loading="lazy">
+                <span class="card-caption"><span class="eyebrow">The keeper of joy</span><h3>Brownie</h3><p>Warmth in the winter hall</p></span>
+              </span>
+              <span class="card-face card-back">
+                <span class="eyebrow">The keeper of joy</span><h3>Brownie</h3>
+                <span class="card-fact"><strong>Title</strong>Keeper of the Hearthfire</span>
+                <span class="card-fact"><strong>Power</strong>Can make a feast out of almost nothing.</span>
+                <span class="card-fact"><strong>Weapon</strong>The Ever-Warm Oven Mitt</span>
+                <span class="card-quote">“There is always room for one more.”</span>
+                <span class="card-emotes" aria-label="Emotes">🍫 ☕ 🧸</span>
+                <span class="flip-hint">Tap to return</span>
+              </span>
+            </button>
+          </article>
+          <div class="open-seats" aria-label="Open places in the royal court">
+            <div class="open-seat"><span aria-hidden="true">✧</span><strong>A place for you</strong><small>Our story is still growing</small></div>
+            <div class="open-seat"><span aria-hidden="true">♧</span><strong>One more place</strong><small>Every friend belongs</small></div>
+          </div>
+        </div>
+        <p class="court-note">The titles and quotes are little legends for now — change them to your group's own lore.</p>
+      </section>
+
+      <section class="section" id="hall">
+        <div class="section-heading">
+          <p class="eyebrow">Voices around the fire</p>
+          <h2>The Great Hall</h2>
+          <p>Leave a note, send an emote, or react to a message.</p>
+        </div>
+        <div class="hall-grid">
+          <div class="panel chat-panel">
+            <div class="panel-label"><h3>Hall conversation</h3><span class="local-badge">This device's chronicle</span></div>
+            <div class="chat-log" id="chat-log" aria-live="polite" aria-relevant="additions"></div>
+            <form class="chat-form" id="chat-form">
+              <label class="sr-only" for="chat-who">Speak as</label>
+              <select id="chat-who" aria-label="Speak as">
+                <option>Void</option><option>Paradox</option><option>Sylus</option><option>Cyrus</option><option>Brownie</option><option>Guest</option>
+              </select>
+              <label class="sr-only" for="chat-message">Message</label>
+              <input id="chat-message" maxlength="400" autocomplete="off" placeholder="Speak to the court…" required>
+              <button class="button" type="submit">Send</button>
+            </form>
+            <div class="emote-tray" id="emote-tray" aria-label="Send a court emote">
+              <button class="emoji-button" type="button" data-emote="👑" aria-label="Send crown">👑</button>
+              <button class="emoji-button" type="button" data-emote="💜" aria-label="Send purple heart">💜</button>
+              <button class="emoji-button" type="button" data-emote="⚔️" aria-label="Send crossed swords">⚔️</button>
+              <button class="emoji-button" type="button" data-emote="🌙" aria-label="Send moon">🌙</button>
+              <button class="emoji-button" type="button" data-emote="😂" aria-label="Send laughing face">😂</button>
+              <button class="emoji-button" type="button" data-emote="🍫" aria-label="Send chocolate">🍫</button>
+              <button class="emoji-button" type="button" data-emote="🖤" aria-label="Send black heart">🖤</button>
+              <button class="emoji-button" type="button" data-emote="✨" aria-label="Send sparkles">✨</button>
+            </div>
+            <p class="status" id="chat-status" role="status"></p>
+          </div>
+          <aside class="panel hall-aside">
+            <div><p class="eyebrow">A note from the keeper</p><h3>Come as you are.</h3><p>This little hall saves its messages in this browser. It works offline, but it doesn't sync with your friends' devices yet.</p></div>
+            <div class="aside-emote" aria-hidden="true">🕯️ &nbsp; 💜</div>
+            <p>For a shared live chat, the kingdom will need a hosted database and member sign-in.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="broadcast">
+        <div class="section-heading">
+          <p class="eyebrow">Words from the throne</p>
+          <h2>Royal Broadcast</h2>
+          <p>Announcements arrive, sealed in violet wax.</p>
+        </div>
+        <div class="broadcast-top"><button class="signet-button" id="signet-button" type="button"><span aria-hidden="true">✦</span> Ruler's signet</button></div>
+        <div class="scroll-list" id="broadcast-list" aria-live="polite"></div>
+        <form class="broadcast-form" id="broadcast-form" hidden>
+          <label class="sr-only" for="broadcast-message">Announcement</label>
+          <input id="broadcast-message" maxlength="500" placeholder="Write a decree for the court…" required>
+          <button class="button" type="submit">Seal &amp; send</button>
+        </form>
+        <p class="broadcast-note">The signet is a local convenience lock, not secure account authentication. Posts are saved only in this browser.</p>
+      </section>
+
+      <section class="section" id="map">
+        <div class="section-heading">
+          <p class="eyebrow">Choose your next destination</p>
+          <h2>Kingdom Map</h2>
+          <p>Tap a place to uncover its little secret.</p>
+        </div>
+        <div class="map" aria-label="Illustrated map of the Void Kingdom">
+          <span class="map-title">THE REALM OF THE VOID</span>
+          <span class="map-path" aria-hidden="true"></span>
+          <button class="map-node throne" type="button" data-place="throne" aria-pressed="false"><span aria-hidden="true">♛</span>Throne Room</button>
+          <button class="map-node garden" type="button" data-place="garden" aria-pressed="false"><span aria-hidden="true">☾</span>Moon Garden</button>
+          <button class="map-node library" type="button" data-place="library" aria-pressed="false"><span aria-hidden="true">⌘</span>Library of Memories</button>
+          <button class="map-node stars" type="button" data-place="observatory" aria-pressed="false"><span aria-hidden="true">✧</span>Star Observatory</button>
+        </div>
+        <p class="map-info" id="map-info" aria-live="polite">A quiet realm is waiting. Choose a place on the map.</p>
+      </section>
+
+      <section class="section" id="memories">
+        <div class="section-heading">
+          <p class="eyebrow">A thousand little forever moments</p>
+          <h2>Hall of Memories</h2>
+          <p>The images and video clips you shared, gathered beneath one roof.</p>
+        </div>
+        <div class="memory-grid" id="memory-grid">
+          <figure class="memory"><button class="memory-button" type="button" data-memory="image" data-src="assets/memory-queen.jpeg" data-caption="The Queen of the Void"><img src="assets/memory-queen.jpeg" alt="Purple portrait artwork of the Queen of the Void" loading="lazy"></button><figcaption>The Queen of the Void</figcaption></figure>
+          <figure class="memory"><button class="memory-button" type="button" data-memory="image" data-src="assets/memory-court.jpeg" data-caption="The royal court"><img src="assets/memory-court.jpeg" alt="The royal court gathered in a candlelit gothic hall" loading="lazy"></button><figcaption>The royal court</figcaption></figure>
+          <figure class="memory"><button class="memory-button" type="button" data-memory="image" data-src="assets/memory-moon.jpeg" data-caption="Under the moon"><img src="assets/memory-moon.jpeg" alt="Monochrome portrait beneath the moon" loading="lazy"></button><figcaption>Under the moon</figcaption></figure>
+          <figure class="memory memory-video"><button class="memory-button" type="button" data-memory="video" data-src="assets/memory-reel-1.mp4" data-caption="A little moment, kept"><video src="assets/memory-reel-1.mp4" preload="metadata" muted playsinline aria-label="Preview of a saved video memory"></video></button><figcaption>A little moment, kept</figcaption></figure>
+          <figure class="memory memory-video"><button class="memory-button" type="button" data-memory="video" data-src="assets/memory-reel-2.mp4" data-caption="Another night to remember"><video src="assets/memory-reel-2.mp4" preload="metadata" muted playsinline aria-label="Preview of another saved video memory"></video></button><figcaption>Another night to remember</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="section" id="calendar">
+        <div class="section-heading">
+          <p class="eyebrow">Save the date, summon the candles</p>
+          <h2>Royal Calendar</h2>
+          <p>Add birthdays and gatherings; countdowns update as the day draws near.</p>
+        </div>
+        <div class="events" id="events"></div>
+        <form class="event-add" id="event-form">
+          <label class="sr-only" for="event-name">Event name</label>
+          <input id="event-name" type="text" maxlength="60" placeholder="Name a birthday or gathering…" required>
+          <label class="sr-only" for="event-date">Event date</label>
+          <input id="event-date" type="date" required>
+          <button class="button" type="submit">Add to calendar</button>
+        </form>
+        <p class="event-note">Dates are saved in this browser. The member birthdays are blank until you add their dates.</p>
+      </section>
+
+      <section class="section" id="oracle">
+        <div class="section-heading">
+          <p class="eyebrow">A game of luck and moonlight</p>
+          <h2>The Oracle's Riddle</h2>
+          <p>Three runes, one hidden star. Can you find it in three guesses?</p>
+        </div>
+        <div class="oracle">
+          <div>
+            <p class="eyebrow">The oracle speaks</p>
+            <h3>One rune holds the violet flame.</h3>
+            <p>Choose a rune. The stars will tell you whether your fate is near.</p>
+            <p class="game-result" id="game-result" aria-live="polite">Your first reading awaits.</p>
+            <button class="small-button" id="reset-game" type="button">Read the runes again</button>
+          </div>
+          <div class="runes" id="runes" aria-label="Choose one of three runes">
+            <button class="rune-button" type="button" data-rune="0" aria-label="Choose the first rune">ᛟ</button>
+            <button class="rune-button" type="button" data-rune="1" aria-label="Choose the second rune">ᚱ</button>
+            <button class="rune-button" type="button" data-rune="2" aria-label="Choose the third rune">ᛝ</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <strong>Long live The Void Kingdom</strong>
+      <p>Made for the people who make every place feel like home.</p>
+      <p>No music or sound effects are used.</p>
+    </footer>
+  </div>
+
+  <dialog class="pin-dialog" id="pin-dialog" aria-labelledby="pin-title">
+    <form id="pin-form">
+      <h2 id="pin-title">The ruler's signet</h2>
+      <p id="pin-description">Choose a private phrase for this browser to open the decree scrolls. Use at least 4 characters.</p>
+      <label class="sr-only" for="pin-input">Signet passphrase</label>
+      <input id="pin-input" type="password" minlength="4" maxlength="100" autocomplete="new-password" required>
+      <p class="status" id="pin-status" role="status"></p>
+      <div class="pin-actions"><button class="button quiet" id="pin-cancel" type="button">Cancel</button><button class="button" id="pin-submit" type="submit">Set signet</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
+    <div class="admin-heading">
+      <div>
+        <h2 id="admin-title">Kingdom Admin</h2>
+        <p>Manage the court portraits and memory gallery on this device.</p>
+      </div>
+      <button class="small-button" id="admin-close" type="button">Close</button>
+    </div>
+    <div class="admin-tools">
+      <form class="admin-tool" id="memory-upload-form">
+        <h3>Add to the Hall of Memories</h3>
+        <p>Add up to 10 images per upload (10 MB each). Repeat to add more; they stay in this browser.</p>
+        <label for="memory-files">Image files</label>
+        <input id="memory-files" type="file" accept="image/*" multiple required>
+        <label for="memory-caption-input">Caption (optional, used for each image)</label>
+        <input id="memory-caption-input" type="text" maxlength="80" placeholder="A night to remember">
+        <button class="button" type="submit">Add images</button>
+      </form>
+      <section class="admin-tool" aria-labelledby="admin-memory-heading">
+        <h3 id="admin-memory-heading">Your added memories</h3>
+        <div class="admin-memory-list" id="admin-memory-list"></div>
+      </section>
+      <form class="admin-tool" id="member-form">
+        <h3>Add a court member</h3>
+        <p>Create a profile card with a portrait for your court.</p>
+        <label for="member-name">Member name</label>
+        <input id="member-name" type="text" maxlength="40" required>
+        <label for="member-role">Role or title</label>
+        <input id="member-role" type="text" maxlength="50" placeholder="Keeper of the Moonlit Garden" required>
+        <label for="member-story">Short story</label>
+        <input id="member-story" type="text" maxlength="140" placeholder="A friend who always finds a way home." required>
+        <label for="member-image">Portrait image</label>
+        <input id="member-image" type="file" accept="image/*" required>
+        <button class="button" type="submit">Add member</button>
+      </form>
+      <section class="admin-tool" aria-labelledby="admin-member-heading">
+        <h3 id="admin-member-heading">Added court members</h3>
+        <div class="admin-memory-list" id="admin-member-list"></div>
+      </section>
+      <form class="admin-tool" id="portrait-form">
+        <h3>Change a court portrait</h3>
+        <p>Choose a member and upload their new image.</p>
+        <label for="portrait-member">Member</label>
+        <select id="portrait-member">
+          <option value="void">Void</option>
+          <option value="paradox">Paradox</option>
+          <option value="sylus">Sylus</option>
+          <option value="cyrus">Cyrus</option>
+          <option value="brownie">Brownie</option>
+        </select>
+        <label for="portrait-file">New portrait image</label>
+        <input id="portrait-file" type="file" accept="image/*" required>
+        <div class="portrait-preview">
+          <img id="portrait-preview" src="assets/void.jpg" alt="Selected member portrait preview">
+          <span id="portrait-preview-label">Current portrait</span>
+        </div>
+        <button class="button" type="submit">Save portrait</button>
+      </form>
+    </div>
+    <p class="status" id="admin-status" role="status"></p>
+    <p class="admin-help">Images are stored only in this browser. The signet is a local lock, not secure account authentication.</p>
+  </dialog>
+
+  <dialog class="memory-dialog" id="memory-dialog" aria-label="Memory viewer">
+    <div class="dialog-close"><button class="small-button" id="memory-close" type="button">Close</button></div>
+    <div id="memory-viewer"></div>
+    <p id="memory-caption"></p>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const keys = {
+        chat: "void-kingdom-chat-v1",
+        broadcasts: "void-kingdom-broadcasts-v1",
+        events: "void-kingdom-events-v1",
+        name: "void-kingdom-name-v1",
+        members: "void-kingdom-members-v1",
+        pinSalt: "void-kingdom-signet-salt-v1",
+        pinHash: "void-kingdom-signet-hash-v1"
+      };
+      const mediaDatabaseName = "void-kingdom-media-v1";
+      let mediaDatabasePromise;
+
+      function openMediaDatabase() {
+        if (!window.indexedDB) return Promise.reject(new Error("This browser does not support local image storage."));
+        if (!mediaDatabasePromise) {
+          mediaDatabasePromise = new Promise((resolve, reject) => {
+            const request = indexedDB.open(mediaDatabaseName, 1);
+            request.onupgradeneeded = () => {
+              if (!request.result.objectStoreNames.contains("images")) {
+                request.result.createObjectStore("images", { keyPath: "id" });
+              }
+            };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error || new Error("Could not open image storage."));
+            request.onblocked = () => reject(new Error("Image storage is blocked by another open kingdom tab."));
+          });
+        }
+        return mediaDatabasePromise;
+      }
+
+      async function saveMediaRecord(record) {
+        const database = await openMediaDatabase();
+        return new Promise((resolve, reject) => {
+          const transaction = database.transaction("images", "readwrite");
+          transaction.objectStore("images").put(record);
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error || new Error("Could not save this image."));
+          transaction.onabort = () => reject(transaction.error || new Error("Image storage was interrupted."));
+        });
+      }
+
+      async function getMediaRecords() {
+        const database = await openMediaDatabase();
+        return new Promise((resolve, reject) => {
+          const transaction = database.transaction("images", "readonly");
+          const request = transaction.objectStore("images").getAll();
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error("Could not load saved images."));
+        });
+      }
+
+      async function deleteMediaRecord(id) {
+        const database = await openMediaDatabase();
+        return new Promise((resolve, reject) => {
+          const transaction = database.transaction("images", "readwrite");
+          transaction.objectStore("images").delete(id);
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error || new Error("Could not remove this image."));
+          transaction.onabort = () => reject(transaction.error || new Error("Image removal was interrupted."));
+        });
+      }
+
+      const entrance = $("#entrance");
+      const kingdom = $("#kingdom");
+      $("#enter-button").addEventListener("click", () => {
+        $("#gate").classList.add("opening-gate");
+        entrance.classList.add("opening");
+        window.setTimeout(() => {
+          entrance.hidden = true;
+          kingdom.setAttribute("aria-hidden", "false");
+          document.body.classList.add("entered");
+        }, 780);
+      });
+
+      function bindCourtCard(card) {
+        card.addEventListener("click", () => {
+          const pressed = card.getAttribute("aria-pressed") === "true";
+          card.setAttribute("aria-pressed", String(!pressed));
+        });
+      }
+      $$(".card-flipper").forEach(bindCourtCard);
+
+      const chatLog = $("#chat-log");
+      const chatStatus = $("#chat-status");
+      let messages = readList(keys.chat, chatStatus);
+      const nameSelect = $("#chat-who");
+      let customMembers = readList(keys.members, chatStatus).filter((member) =>
+        member && typeof member.id === "string" && typeof member.name === "string"
+        && typeof member.role === "string" && typeof member.story === "string"
+      );
+      function syncMemberOptions() {
+        $$("#chat-who option[data-custom-member], #portrait-member option[data-custom-member]").forEach((option) => option.remove());
+        customMembers.forEach((member) => {
+          const chatOption = document.createElement("option");
+          chatOption.value = member.name;
+          chatOption.textContent = member.name;
+          chatOption.dataset.customMember = member.id;
+          nameSelect.append(chatOption);
+          const portraitOption = document.createElement("option");
+          portraitOption.value = member.id;
+          portraitOption.textContent = member.name;
+          portraitOption.dataset.customMember = member.id;
+          $("#portrait-member").append(portraitOption);
+        });
+      }
+      syncMemberOptions();
+      try {
+        const savedName = localStorage.getItem(keys.name);
+        if (savedName && [...nameSelect.options].some((option) => option.value === savedName)) nameSelect.value = savedName;
+      } catch {
+        chatStatus.textContent = "Your browser's storage is unavailable; messages may not be saved.";
+      }
+      nameSelect.addEventListener("change", () => {
+        try { localStorage.setItem(keys.name, nameSelect.value); }
+        catch { chatStatus.textContent = "The speaker name could not be saved in this browser."; }
+      });
+
+      function readList(key, statusTarget) {
+        try {
+          const saved = localStorage.getItem(key);
+          if (!saved) return [];
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) throw new Error("Saved data is not a list.");
+          return parsed;
+        } catch {
+          statusTarget.textContent = "Saved entries could not be read. New entries can still be added.";
+          return [];
+        }
+      }
+
+      function storeList(key, list, statusTarget) {
+        try {
+          localStorage.setItem(key, JSON.stringify(list));
+          statusTarget.textContent = "";
+          return true;
+        } catch {
+          statusTarget.textContent = "This browser could not save the update. Check its storage settings.";
+          return false;
+        }
+      }
+
+      function formatTime(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "";
+        return date.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      }
+
+      function renderChat() {
+        chatLog.replaceChildren();
+        if (!messages.length) {
+          const empty = document.createElement("p");
+          empty.className = "chat-empty";
+          empty.textContent = "The hall is quiet. Leave the first note by the fire.";
+          chatLog.append(empty);
+          return;
+        }
+        messages.slice(-80).forEach((message) => {
+          const item = document.createElement("article");
+          item.className = "message";
+          const meta = document.createElement("div");
+          meta.className = "message-meta";
+          const name = document.createElement("span");
+          name.className = "message-name";
+          name.textContent = message.who;
+          const time = document.createElement("time");
+          time.className = "message-time";
+          time.textContent = formatTime(message.time);
+          meta.append(name, time);
+          const text = document.createElement("p");
+          text.className = "message-text";
+          text.textContent = message.text;
+          item.append(meta, text);
+          if (message.reactions && Object.keys(message.reactions).length) {
+            const tools = document.createElement("div");
+            tools.className = "message-tools";
+            Object.entries(message.reactions).forEach(([emoji, count]) => {
+              const reaction = document.createElement("button");
+              reaction.className = "reaction-button";
+              reaction.type = "button";
+              reaction.textContent = `${emoji} ${count}`;
+              reaction.setAttribute("aria-label", `React with ${emoji}`);
+              reaction.addEventListener("click", () => addReaction(message.id, emoji));
+              tools.append(reaction);
+            });
+            item.append(tools);
+          }
+          const react = document.createElement("button");
+          react.className = "reaction-button";
+          react.type = "button";
+          react.textContent = "+ 💜";
+          react.setAttribute("aria-label", "React with a purple heart");
+          react.addEventListener("click", () => addReaction(message.id, "💜"));
+          item.append(react);
+          chatLog.append(item);
+        });
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function addMessage(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        messages.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, who: nameSelect.value, text: clean, time: Date.now(), reactions: {} });
+        messages = messages.slice(-80);
+        if (storeList(keys.chat, messages, chatStatus)) {
+          $("#chat-message").value = "";
+          renderChat();
+        }
+      }
+
+      function addReaction(id, emoji) {
+        const message = messages.find((entry) => entry.id === id);
+        if (!message) return;
+        message.reactions = message.reactions || {};
+        message.reactions[emoji] = (message.reactions[emoji] || 0) + 1;
+        if (storeList(keys.chat, messages, chatStatus)) renderChat();
+      }
+
+      $("#chat-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        addMessage($("#chat-message").value);
+      });
+      $("#emote-tray").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-emote]");
+        if (button) addMessage(button.dataset.emote);
+      });
+      renderChat();
+
+      const broadcastList = $("#broadcast-list");
+      const broadcastForm = $("#broadcast-form");
+      const broadcastStatus = document.createElement("p");
+      broadcastStatus.className = "status";
+      broadcastStatus.setAttribute("role", "status");
+      broadcastForm.after(broadcastStatus);
+      let broadcasts = readList(keys.broadcasts, broadcastStatus);
+
+      function renderBroadcasts() {
+        broadcastList.replaceChildren();
+        if (!broadcasts.length) {
+          const empty = document.createElement("div");
+          empty.className = "scroll-empty";
+          empty.textContent = "No decrees yet. The throne awaits its first word.";
+          broadcastList.append(empty);
+          return;
+        }
+        broadcasts.slice(-30).reverse().forEach((entry) => {
+          const scroll = document.createElement("article");
+          scroll.className = "scroll";
+          const heading = document.createElement("h3");
+          heading.textContent = "A royal decree";
+          const text = document.createElement("p");
+          text.textContent = entry.text;
+          const date = document.createElement("time");
+          date.textContent = formatTime(entry.time);
+          scroll.append(heading, text, date);
+          broadcastList.append(scroll);
+        });
+      }
+      renderBroadcasts();
+
+      const pinDialog = $("#pin-dialog");
+      const pinForm = $("#pin-form");
+      const pinInput = $("#pin-input");
+      const pinStatus = $("#pin-status");
+      let pinMode = "setup";
+      let unlocked = false;
+      let unlockPurpose = "broadcast";
+      const signetKey = "void-kingdom-signet-unlocked-v1";
+
+      async function digestPin(salt, pin) {
+        const bytes = new TextEncoder().encode(`${salt}:${pin}`);
+        const digest = await crypto.subtle.digest("SHA-256", bytes);
+        return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      }
+
+      function openAdminPanel() {
+        $("#admin-status").textContent = "";
+        $("#admin-dialog").showModal();
+        loadPersonalMedia();
+      }
+
+      function requestSignet(purpose) {
+        unlockPurpose = purpose;
+        if (unlocked) {
+          if (purpose === "admin") openAdminPanel();
+          else {
+            broadcastForm.hidden = false;
+            $("#broadcast-message").focus();
+          }
+          return;
+        }
+        try {
+          pinMode = localStorage.getItem(keys.pinHash) ? "unlock" : "setup";
+        } catch {
+          $("#admin-status").textContent = "This browser's storage is unavailable; the signet cannot be opened.";
+          return;
+        }
+        const action = purpose === "admin" ? "admin panel" : "decree scrolls";
+        $("#pin-title").textContent = pinMode === "setup" ? "Set the kingdom signet" : "Unlock the kingdom";
+        $("#pin-description").textContent = pinMode === "setup"
+          ? `Choose a passphrase for this browser to open the ${action}. Use at least 4 characters.`
+          : `Enter the passphrase saved in this browser to open the ${action}. This is a local lock, not secure account authentication.`;
+        $("#pin-submit").textContent = pinMode === "setup" ? "Set signet" : "Unlock";
+        pinInput.value = "";
+        pinStatus.textContent = "";
+        pinDialog.showModal();
+        pinInput.focus();
+      }
+
+      $("#signet-button").addEventListener("click", () => requestSignet("broadcast"));
+      $("#admin-button").addEventListener("click", () => requestSignet("admin"));
+      $("#admin-close").addEventListener("click", () => $("#admin-dialog").close());
+
+      $("#pin-cancel").addEventListener("click", () => pinDialog.close());
+      pinForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const pin = pinInput.value;
+        if (pin.length < 4) {
+          pinStatus.textContent = "Use at least 4 characters for the passphrase.";
+          return;
+        }
+        try {
+          if (!crypto.subtle) throw new Error("Secure browser cryptography is unavailable.");
+          if (pinMode === "setup") {
+            const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+            const salt = [...saltBytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+            localStorage.setItem(keys.pinSalt, salt);
+            localStorage.setItem(keys.pinHash, await digestPin(salt, pin));
+          } else {
+            const salt = localStorage.getItem(keys.pinSalt);
+            const expected = localStorage.getItem(keys.pinHash);
+            if (!salt || !expected || await digestPin(salt, pin) !== expected) {
+              pinStatus.textContent = "That signet does not open these scrolls.";
+              return;
+            }
+          }
+          unlocked = true;
+          sessionStorage.setItem(signetKey, "yes");
+          pinDialog.close();
+          if (unlockPurpose === "admin") openAdminPanel();
+          else {
+            broadcastForm.hidden = false;
+            $("#broadcast-message").focus();
+          }
+        } catch {
+          pinStatus.textContent = "The signet could not be saved here. Check browser storage and try again.";
+        }
+      });
+      try {
+        if (sessionStorage.getItem(signetKey) === "yes" && localStorage.getItem(keys.pinHash)) {
+          unlocked = true;
+          broadcastForm.hidden = false;
+        }
+      } catch {
+        broadcastStatus.textContent = "This browser's storage is unavailable; signet access may not persist.";
+      }
+      broadcastForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!unlocked) {
+          broadcastStatus.textContent = "Open the ruler's signet before posting.";
+          broadcastForm.hidden = true;
+          return;
+        }
+        const text = $("#broadcast-message").value.trim();
+        if (!text) return;
+        broadcasts.push({ text, time: Date.now() });
+        broadcasts = broadcasts.slice(-30);
+        if (storeList(keys.broadcasts, broadcasts, broadcastStatus)) {
+          $("#broadcast-message").value = "";
+          renderBroadcasts();
+        }
+      });
+
+      const places = {
+        throne: "Throne Room — warm candles, a familiar seat, and the place where every plan begins.",
+        garden: "Moon Garden — a quiet path among silver flowers, made for late-night talks.",
+        library: "Library of Memories — every shared laugh and old story has a place on these shelves.",
+        observatory: "Star Observatory — climb above the clouds and make a wish for the whole court."
+      };
+      $$(".map-node").forEach((node) => {
+        node.addEventListener("click", () => {
+          $$(".map-node").forEach((item) => item.setAttribute("aria-pressed", String(item === node)));
+          $("#map-info").textContent = places[node.dataset.place];
+        });
+      });
+
+      const memoryGrid = $("#memory-grid");
+      const adminStatus = $("#admin-status");
+      const mediaObjectUrls = new Map();
+      let portraitPreviewUrl = "";
+      const courtGrid = $(".court-grid");
+
+      function renderCustomMembers() {
+        $$("[data-custom-member-card]", courtGrid).forEach((card) => card.remove());
+        customMembers.forEach((member) => {
+          const article = document.createElement("article");
+          article.className = "court-card";
+          article.dataset.customMemberCard = member.id;
+          const flipper = document.createElement("button");
+          flipper.className = "card-flipper";
+          flipper.type = "button";
+          flipper.setAttribute("aria-pressed", "false");
+          flipper.setAttribute("aria-label", `Reveal ${member.name}'s royal profile`);
+          const front = document.createElement("span");
+          front.className = "card-face card-front";
+          const image = document.createElement("img");
+          image.src = "assets/void.jpg";
+          image.dataset.personImage = member.id;
+          image.alt = `Portrait of ${member.name}`;
+          image.loading = "lazy";
+          const caption = document.createElement("span");
+          caption.className = "card-caption";
+          const role = document.createElement("span");
+          role.className = "eyebrow";
+          role.textContent = member.role;
+          const name = document.createElement("h3");
+          name.textContent = member.name;
+          const prompt = document.createElement("p");
+          prompt.textContent = "Member of the court";
+          caption.append(role, name, prompt);
+          front.append(image, caption);
+
+          const back = document.createElement("span");
+          back.className = "card-face card-back";
+          const backRole = document.createElement("span");
+          backRole.className = "eyebrow";
+          backRole.textContent = member.role;
+          const backName = document.createElement("h3");
+          backName.textContent = member.name;
+          const story = document.createElement("span");
+          story.className = "card-fact";
+          const storyLabel = document.createElement("strong");
+          storyLabel.textContent = "Story";
+          story.append(storyLabel, document.createTextNode(member.story));
+          const hint = document.createElement("span");
+          hint.className = "flip-hint";
+          hint.textContent = "Tap to return";
+          back.append(backRole, backName, story, hint);
+          flipper.append(front, back);
+          article.append(flipper);
+          courtGrid.insertBefore(article, $(".open-seats", courtGrid));
+          bindCourtCard(flipper);
+        });
+      }
+
+      function renderAdminMemberList() {
+        const list = $("#admin-member-list");
+        list.replaceChildren();
+        if (!customMembers.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "No added members yet.";
+          list.append(empty);
+          return;
+        }
+        customMembers.forEach((member) => {
+          const row = document.createElement("div");
+          row.className = "admin-member-row";
+          const name = document.createElement("span");
+          name.textContent = member.name;
+          const remove = document.createElement("button");
+          remove.className = "small-button";
+          remove.type = "button";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", async () => {
+            const wasSelectedSpeaker = nameSelect.value === member.name;
+            const updatedMembers = customMembers.filter((entry) => entry.id !== member.id);
+            if (!storeList(keys.members, updatedMembers, adminStatus)) return;
+            customMembers = updatedMembers;
+            renderCustomMembers();
+            renderAdminMemberList();
+            syncMemberOptions();
+            if (wasSelectedSpeaker) {
+              nameSelect.value = "Void";
+              try { localStorage.setItem(keys.name, nameSelect.value); }
+              catch { chatStatus.textContent = "The speaker name could not be saved in this browser."; }
+            }
+            try {
+              await deleteMediaRecord(`portrait:${member.id}`);
+              const url = mediaObjectUrls.get(`portrait:${member.id}`);
+              if (url) URL.revokeObjectURL(url);
+              mediaObjectUrls.delete(`portrait:${member.id}`);
+              adminStatus.textContent = `${member.name} was removed from the court.`;
+            } catch {
+              adminStatus.textContent = `${member.name} was removed, but their saved portrait could not be deleted.`;
+            }
+            updatePortraitPreview();
+          });
+          row.append(name, remove);
+          list.append(row);
+        });
+      }
+      renderCustomMembers();
+      renderAdminMemberList();
+
+      function mediaUrl(record) {
+        const previousUrl = mediaObjectUrls.get(record.id);
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+        const url = URL.createObjectURL(record.blob);
+        mediaObjectUrls.set(record.id, url);
+        return url;
+      }
+
+      function renderPersonalMemory(record) {
+        const imageUrl = mediaUrl(record);
+        const figure = document.createElement("figure");
+        figure.className = "memory";
+        figure.dataset.personalMemory = record.id;
+        const viewButton = document.createElement("button");
+        viewButton.className = "memory-button";
+        viewButton.type = "button";
+        viewButton.dataset.memory = "image";
+        viewButton.dataset.src = imageUrl;
+        viewButton.dataset.caption = record.caption;
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = record.caption;
+        image.loading = "lazy";
+        viewButton.append(image);
+        const caption = document.createElement("figcaption");
+        caption.textContent = record.caption;
+        figure.append(viewButton, caption);
+        memoryGrid.append(figure);
+      }
+
+      function renderAdminMemoryList(records) {
+        const list = $("#admin-memory-list");
+        list.replaceChildren();
+        if (!records.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "No added images yet.";
+          list.append(empty);
+          return;
+        }
+        records.forEach((record) => {
+          const row = document.createElement("div");
+          row.className = "admin-memory-row";
+          const caption = document.createElement("span");
+          caption.textContent = record.caption;
+          const remove = document.createElement("button");
+          remove.className = "small-button";
+          remove.type = "button";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", async () => {
+            try {
+              await deleteMediaRecord(record.id);
+              const figure = $$("[data-personal-memory]", memoryGrid).find((item) => item.dataset.personalMemory === record.id);
+              if (figure) figure.remove();
+              const url = mediaObjectUrls.get(record.id);
+              if (url) URL.revokeObjectURL(url);
+              mediaObjectUrls.delete(record.id);
+              row.remove();
+              if (!list.children.length) renderAdminMemoryList([]);
+              adminStatus.textContent = "Image removed from the Hall of Memories.";
+            } catch {
+              adminStatus.textContent = "Could not remove this image from browser storage.";
+            }
+          });
+          row.append(caption, remove);
+          list.append(row);
+        });
+      }
+
+      async function loadPersonalMedia() {
+        try {
+          const records = await getMediaRecords();
+          $$(".memory[data-personal-memory]", memoryGrid).forEach((figure) => figure.remove());
+          const memories = records.filter((record) => record.id.startsWith("memory:"));
+          memories.forEach(renderPersonalMemory);
+          renderAdminMemoryList(memories);
+          records.filter((record) => record.id.startsWith("portrait:")).forEach((record) => {
+            const memberId = record.id.slice("portrait:".length);
+            const image = $$("[data-person-image]").find((item) => item.dataset.personImage === memberId);
+            if (image) image.src = mediaUrl(record);
+          });
+          updatePortraitPreview();
+        } catch {
+          adminStatus.textContent = "Saved images could not be loaded. Check browser storage permissions.";
+        }
+      }
+      function updatePortraitPreview() {
+        const member = $("#portrait-member").value;
+        const image = $$("[data-person-image]").find((item) => item.dataset.personImage === member);
+        if (portraitPreviewUrl) {
+          URL.revokeObjectURL(portraitPreviewUrl);
+          portraitPreviewUrl = "";
+        }
+        $("#portrait-preview").src = image ? image.src : "";
+        $("#portrait-preview-label").textContent = "Current portrait";
+      }
+
+      $("#admin-dialog").addEventListener("close", () => {
+        if (portraitPreviewUrl) {
+          URL.revokeObjectURL(portraitPreviewUrl);
+          portraitPreviewUrl = "";
+          updatePortraitPreview();
+        }
+      });
+
+      $("#memory-upload-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const files = [...$("#memory-files").files];
+        if (!files.length) {
+          adminStatus.textContent = "Choose at least one image to add.";
+          return;
+        }
+        if (files.length > 10 || files.some((file) => !file.type.startsWith("image/") || file.size > 10 * 1024 * 1024)) {
+          adminStatus.textContent = "Choose up to 10 image files, each no larger than 10 MB.";
+          return;
+        }
+        const caption = $("#memory-caption-input").value.trim();
+        try {
+          for (const file of files) {
+            const id = `memory:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+            await saveMediaRecord({
+              id,
+              blob: file,
+              caption: caption || file.name.replace(/\.[^.]+$/, ""),
+              created: Date.now()
+            });
+          }
+          await loadPersonalMedia();
+          $("#memory-upload-form").reset();
+          adminStatus.textContent = `${files.length} image${files.length === 1 ? "" : "s"} added to the Hall of Memories.`;
+        } catch {
+          adminStatus.textContent = "Some images could not be saved. Check available browser storage and try again.";
+        }
+      });
+
+      $("#member-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const name = $("#member-name").value.trim();
+        const role = $("#member-role").value.trim();
+        const story = $("#member-story").value.trim();
+        const file = $("#member-image").files[0];
+        if (!name || !role || !story || !file) {
+          adminStatus.textContent = "Fill in the member details and choose a portrait.";
+          return;
+        }
+        if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
+          adminStatus.textContent = "Choose an image no larger than 10 MB.";
+          return;
+        }
+        if ([...$$("article.court-card .card-caption h3")].some((heading) => heading.textContent.toLowerCase() === name.toLowerCase())) {
+          adminStatus.textContent = "A court member already uses that name.";
+          return;
+        }
+        const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const member = { id, name, role, story };
+        const updatedMembers = [...customMembers, member];
+        try {
+          await saveMediaRecord({ id: `portrait:${id}`, blob: file });
+          if (!storeList(keys.members, updatedMembers, adminStatus)) {
+            await deleteMediaRecord(`portrait:${id}`);
+            return;
+          }
+          customMembers = updatedMembers;
+          syncMemberOptions();
+          renderCustomMembers();
+          renderAdminMemberList();
+          await loadPersonalMedia();
+          $("#member-form").reset();
+          adminStatus.textContent = `${name} has joined the court.`;
+        } catch {
+          adminStatus.textContent = "The member could not be saved. Check available browser storage and try again.";
+        }
+      });
+
+      $("#portrait-member").addEventListener("change", () => {
+        $("#portrait-file").value = "";
+        updatePortraitPreview();
+      });
+      $("#portrait-file").addEventListener("change", () => {
+        const file = $("#portrait-file").files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
+          adminStatus.textContent = "Choose an image no larger than 10 MB.";
+          $("#portrait-file").value = "";
+          return;
+        }
+        if (portraitPreviewUrl) URL.revokeObjectURL(portraitPreviewUrl);
+        portraitPreviewUrl = URL.createObjectURL(file);
+        $("#portrait-preview").src = portraitPreviewUrl;
+        $("#portrait-preview-label").textContent = "New image preview";
+        adminStatus.textContent = "";
+      });
+      $("#portrait-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const file = $("#portrait-file").files[0];
+        if (!file) {
+          adminStatus.textContent = "Choose a portrait image first.";
+          return;
+        }
+        const member = $("#portrait-member").value;
+        try {
+          const record = { id: `portrait:${member}`, blob: file };
+          await saveMediaRecord(record);
+          const image = $$("[data-person-image]").find((item) => item.dataset.personImage === member);
+          if (image) image.src = mediaUrl(record);
+          if (portraitPreviewUrl) {
+            URL.revokeObjectURL(portraitPreviewUrl);
+            portraitPreviewUrl = "";
+          }
+          updatePortraitPreview();
+          $("#portrait-file").value = "";
+          adminStatus.textContent = `${member[0].toUpperCase()}${member.slice(1)}'s portrait has been updated.`;
+        } catch {
+          adminStatus.textContent = "The portrait could not be saved in this browser.";
+        }
+      });
+
+      const memoryDialog = $("#memory-dialog");
+      const memoryViewer = $("#memory-viewer");
+      memoryGrid.addEventListener("click", (event) => {
+        const button = event.target.closest(".memory-button");
+        if (!button) return;
+        memoryViewer.replaceChildren();
+        const caption = button.dataset.caption;
+        if (button.dataset.memory === "video") {
+          const video = document.createElement("video");
+          video.src = button.dataset.src;
+          video.controls = true;
+          video.autoplay = true;
+          video.playsInline = true;
+          video.addEventListener("error", () => {
+            const fallback = document.createElement("p");
+            fallback.textContent = "This browser cannot play this clip. ";
+            const download = document.createElement("a");
+            download.href = button.dataset.src;
+            download.download = "";
+            download.textContent = "Open or download the original video";
+            fallback.append(download);
+            memoryViewer.append(fallback);
+          }, { once: true });
+          memoryViewer.append(video);
+        } else {
+          const image = document.createElement("img");
+          image.src = button.dataset.src;
+          image.alt = caption;
+          memoryViewer.append(image);
+        }
+        $("#memory-caption").textContent = caption;
+        memoryDialog.showModal();
+      });
+      function closeMemory() {
+        const video = $("video", memoryViewer);
+        if (video) video.pause();
+        memoryDialog.close();
+        memoryViewer.replaceChildren();
+      }
+      $("#memory-close").addEventListener("click", closeMemory);
+      memoryDialog.addEventListener("click", (event) => {
+        if (event.target === memoryDialog) closeMemory();
+      });
+
+      const starterEvents = [
+        { id: "birthday-void", name: "Void's birthday", icon: "👑", date: "" },
+        { id: "birthday-paradox", name: "Paradox's birthday", icon: "🌀", date: "" },
+        { id: "birthday-sylus", name: "Sylus's birthday", icon: "❄️", date: "" },
+        { id: "birthday-cyrus", name: "Cyrus's birthday", icon: "🛡️", date: "" },
+        { id: "birthday-brownie", name: "Brownie's birthday", icon: "🍫", date: "" }
+      ];
+      const eventStatus = document.createElement("p");
+      eventStatus.className = "status";
+      eventStatus.setAttribute("role", "status");
+      $("#event-form").after(eventStatus);
+      let events = readList(keys.events, eventStatus);
+      if (!events.length) events = starterEvents;
+      const eventContainer = $("#events");
+
+      function countdown(dateValue) {
+        if (!dateValue) return "Set a date for the countdown";
+        const date = new Date(`${dateValue}T00:00:00`);
+        if (Number.isNaN(date.getTime())) return "Choose a valid date";
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diff = Math.ceil((date.getTime() - today.getTime()) / 86400000);
+        if (diff < 0) return "This day has passed — save it for next time";
+        if (diff === 0) return "Today is the day! Light the candles ✨";
+        return `${diff} ${diff === 1 ? "day" : "days"} to go`;
+      }
+
+      function renderEvents() {
+        eventContainer.replaceChildren();
+        events.forEach((entry) => {
+          const card = document.createElement("article");
+          card.className = "event";
+          const top = document.createElement("div");
+          top.className = "event-top";
+          const title = document.createElement("h3");
+          title.textContent = entry.name;
+          const icon = document.createElement("span");
+          icon.className = "event-icon";
+          icon.textContent = entry.icon || "✧";
+          top.append(title, icon);
+          const timer = document.createElement("p");
+          timer.className = "countdown";
+          timer.textContent = countdown(entry.date);
+          const date = document.createElement("input");
+          date.type = "date";
+          date.value = entry.date || "";
+          date.setAttribute("aria-label", `Date for ${entry.name}`);
+          date.addEventListener("change", () => {
+            entry.date = date.value;
+            if (storeList(keys.events, events, eventStatus)) {
+              timer.textContent = countdown(entry.date);
+            }
+          });
+          card.append(top, timer, date);
+          eventContainer.append(card);
+        });
+      }
+      renderEvents();
+      $("#event-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = $("#event-name").value.trim();
+        const date = $("#event-date").value;
+        if (!name || !date) return;
+        events.push({ id: `event-${Date.now()}`, name, icon: "✧", date });
+        if (storeList(keys.events, events, eventStatus)) {
+          renderEvents();
+          $("#event-form").reset();
+        }
+      });
+
+      let winningRune = Math.floor(Math.random() * 3);
+      let guesses = 0;
+      let gameOver = false;
+      $("#runes").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-rune]");
+        if (!button || gameOver) return;
+        guesses += 1;
+        const choice = Number(button.dataset.rune);
+        if (choice === winningRune) {
+          $("#game-result").textContent = `The violet flame is yours — found in ${guesses} ${guesses === 1 ? "guess" : "guesses"}!`;
+          button.textContent = "✦";
+          gameOver = true;
+        } else if (guesses >= 3) {
+          $("#game-result").textContent = "The runes fade. The flame was hiding elsewhere — try again.";
+          gameOver = true;
+        } else {
+          button.disabled = true;
+          button.textContent = "·";
+          $("#game-result").textContent = `${3 - guesses} ${3 - guesses === 1 ? "guess" : "guesses"} left. The stars are still watching…`;
+        }
+        if (gameOver) $$(".rune-button").forEach((rune) => { rune.disabled = true; });
+      });
+      $("#reset-game").addEventListener("click", () => {
+        winningRune = Math.floor(Math.random() * 3);
+        guesses = 0;
+        gameOver = false;
+        $("#game-result").textContent = "Your first reading awaits.";
+        $$(".rune-button").forEach((rune, index) => {
+          rune.disabled = false;
+          rune.textContent = ["ᛟ", "ᚱ", "ᛝ"][index];
+        });
+      });
+      loadPersonalMedia();
+    })();
+  </script>
+</body>
+</html>
